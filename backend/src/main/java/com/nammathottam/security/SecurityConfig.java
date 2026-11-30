@@ -91,8 +91,8 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        List<String> origins = props.cors().allowedOrigins();
-        config.setAllowedOrigins(origins == null ? List.of() : origins.stream().map(String::trim).toList());
+        // Patterns allow e.g. https://namma-thottam*.vercel.app for Vercel preview deployments.
+        config.setAllowedOriginPatterns(normalizeOrigins(props.cors().allowedOrigins()));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
         config.setAllowCredentials(false);
@@ -100,5 +100,17 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
         return source;
+    }
+
+    /** Trims entries and removes trailing slashes ("https://x.vercel.app/" never matches the Origin header). */
+    static List<String> normalizeOrigins(List<String> origins) {
+        if (origins == null) {
+            return List.of();
+        }
+        return origins.stream()
+                .map(String::trim)
+                .filter(o -> !o.isEmpty())
+                .map(o -> o.replaceAll("/+$", ""))
+                .toList();
     }
 }

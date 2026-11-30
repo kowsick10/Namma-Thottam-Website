@@ -1,5 +1,10 @@
 server:
-  port: ${NT_SERVER_PORT:8080}
+  # Locally NT_SERVER_PORT (backend/.env) is used; cloud hosts (Render, Railway, Fly) inject PORT.
+  port: ${NT_SERVER_PORT:${PORT:8080}}
+  # Trust X-Forwarded-* headers from the hosting platform's HTTPS load balancer
+  forward-headers-strategy: framework
+  compression:
+    enabled: true
   error:
     include-message: always
 
@@ -10,11 +15,14 @@ spring:
     # backend/.env is found whether the app is started from backend/ or from the project root
     import: optional:file:.env[.properties],optional:file:backend/.env[.properties]
   datasource:
+    # jdbc:postgresql://... or a provider URL postgres://user:pass@host/db (converted automatically,
+    # see DatabaseUrlEnvironmentPostProcessor)
     url: ${NT_DB_URL:jdbc:postgresql://localhost:5432/namma_thottam}
     username: ${NT_DB_USERNAME:postgres}
     password: ${NT_DB_PASSWORD:}
     hikari:
-      maximum-pool-size: 10
+      # small pool: free-tier hosted Postgres plans allow only a few connections
+      maximum-pool-size: ${NT_DB_POOL_SIZE:5}
   jpa:
     hibernate:
       ddl-auto: validate

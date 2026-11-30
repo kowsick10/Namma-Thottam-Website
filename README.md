@@ -212,7 +212,11 @@ Errors are always JSON: `{ timestamp, status, error, message, path, fieldErrors 
 * Forgot-password never reveals whether an e-mail exists; reset tokens are single-use and expire in 30 minutes.
 * CORS allow-list from `NT_CORS_ALLOWED_ORIGINS`. For production serve over HTTPS and set `NT_FRONTEND_URL`.
 
-## 8. Production build
+## 8. Deploying (Vercel + Render)
+Vercel can host only the frontend; the Spring Boot backend runs on Render (or any Docker host).
+Follow **[DEPLOYMENT.md](DEPLOYMENT.md)** – it uses `render.yaml`, `backend/Dockerfile` and `frontend/vercel.json`.
+
+## 9. Production build
 ```bash
 cd backend && mvn clean package && java -jar target/namma-thottam-backend-1.0.0.jar
 cd frontend && VITE_API_BASE_URL=https://api.example.in/api VITE_ASSET_BASE_URL=https://api.example.in npm run build

@@ -1,10 +1,12 @@
 import axios from 'axios';
+import { API_BASE_URL } from '../config';
 
 export const TOKEN_KEY = 'nt_token';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
-  timeout: 20000,
+  baseURL: API_BASE_URL,
+  // Free cloud backends (e.g. Render free plan) sleep when idle and need up to ~60 s to wake up.
+  timeout: 70000,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -17,11 +19,23 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// A 401 means the token expired or was revoked: clear it and let the app react.
+const RETRYABLE = [502, 503, 504];
+
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401 && localStorage.getItem(TOKEN_KEY)) {
+  async (error) => {
+    const config = error.config;
+    const status = error.response?.status;
+
+    // Retry safe (GET) requests once if the backend was waking up or briefly unreachable.
+    if (config && config.method === 'get' && !config.__retried && (!error.response || RETRYABLE.includes(status))) {
+      config.__retried = true;
+      await new Promise((r) => setTimeout(r, 3000));
+      return api(config);
+    }
+
+    // A 401 means the token expired or was revoked: clear it and let the app react.
+    if (status === 401 && localStorage.getItem(TOKEN_KEY)) {
       localStorage.removeItem(TOKEN_KEY);
       window.dispatchEvent(new Event('nt:session-expired'));
     }
@@ -32,8 +46,8 @@ api.interceptors.response.use(
 /** Turns any axios error into a friendly, human readable message. */
 export function errorMessage(error, fallback = 'Something went wrong. Please try again.') {
   if (!error) return fallback;
-  if (error.code === 'ECONNABORTED') return 'The server took too long to respond. Please try again.';
-  if (!error.response) return 'Cannot reach Namma Thottam right now. Check your internet connection.';
+  if (error.code === 'ECONNABORTED') return 'The server is taking longer than usual (it may be waking up). Please try again.';
+  if (!error.response) return 'Cannot reach the Namma Thottam server right now. Please check your connection and try again in a minute.';
   return error.response.data?.message || fallback;
 }
 

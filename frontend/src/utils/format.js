@@ -1,3 +1,5 @@
+import { ASSET_BASE_URL } from '../config';
+
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
 
 export const money = (value) => {
@@ -67,7 +69,7 @@ export const statusColor = (s) =>
 export const assetUrl = (url) => {
   if (!url) return null;
   if (/^https?:\/\//i.test(url) || url.startsWith('data:')) return url;
-  return `${import.meta.env.VITE_ASSET_BASE_URL || ''}${url}`;
+  return `${ASSET_BASE_URL}${url}`;
 };
 
 const EMOJI_RULES = [
