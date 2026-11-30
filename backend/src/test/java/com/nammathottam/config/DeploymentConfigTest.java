@@ -33,6 +33,17 @@ class DeploymentConfigTest {
     }
 
     @Test
+    void vercelProjectPatternMatchesProductionAndPreviewDomainsOnly() {
+        var config = new org.springframework.web.cors.CorsConfiguration();
+        config.setAllowedOriginPatterns(List.of("https://namma-thottam-website-frontend*.vercel.app"));
+        assertThat(config.checkOrigin("https://namma-thottam-website-frontend.vercel.app")).isNotNull();
+        assertThat(config.checkOrigin("https://namma-thottam-website-frontend-ei6w.vercel.app")).isNotNull();
+        assertThat(config.checkOrigin("https://namma-thottam-website-frontend-git-main-kowsick-ks-projects.vercel.app")).isNotNull();
+        assertThat(config.checkOrigin("https://evil.vercel.app")).isNull();
+        assertThat(config.checkOrigin("http://namma-thottam-website-frontend.vercel.app")).isNull();
+    }
+
+    @Test
     void corsOriginsAreTrimmedAndTrailingSlashesRemoved() {
         assertThat(com.nammathottam.security.SecurityConfigTestAccess.normalize(
                 List.of(" https://namma-thottam.vercel.app/ ", "https://namma-thottam-*.vercel.app", "")))
