@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Namma Thottam design tokens: leaf green, white, earthy brown, sun yellow
+   ------------------------------------------------------------------ */
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans Tamil", sans-serif;
+
+  --color-leaf-50: #f1f8ee;
+  --color-leaf-100: #e1f0da;
+  --color-leaf-200: #c2e1b4;
+  --color-leaf-300: #98cc84;
+  --color-leaf-400: #6db358;
+  --color-leaf-500: #4c9a3a;
+  --color-leaf-600: #2e7d32;
+  --color-leaf-700: #23642a;
+  --color-leaf-800: #1b4d22;
+  --color-leaf-900: #143a1a;
+
+  --color-earth-50: #faf6f2;
+  --color-earth-100: #f1e7dc;
+  --color-earth-200: #e0c9b2;
+  --color-earth-300: #c9a684;
+  --color-earth-400: #a97d58;
+  --color-earth-500: #8d6240;
+  --color-earth-600: #74502f;
+  --color-earth-700: #5d4027;
+  --color-earth-800: #46301e;
+  --color-earth-900: #2f2014;
+
+  --color-sun-400: #fbc02d;
+  --color-sun-500: #f9a825;
+  --color-cream: #fdfbf6;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-cream text-earth-900 antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply text-earth-900;
+  }
+}
+
+/* Base button utility so it can be composed with @apply below */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+    disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf-400;
+}
+
+@layer components {
+  .container-nt {
+    @apply mx-auto w-full max-w-7xl px-3 sm:px-4 lg:px-6;
+  }
+  .btn-primary {
+    @apply btn bg-leaf-600 text-white hover:bg-leaf-700 active:bg-leaf-800;
+  }
+  .btn-outline {
+    @apply btn border border-leaf-600 text-leaf-700 hover:bg-leaf-50;
+  }
+  .btn-ghost {
+    @apply btn text-earth-700 hover:bg-earth-100;
+  }
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700;
+  }
+  .btn-earth {
+    @apply btn bg-earth-600 text-white hover:bg-earth-700;
+  }
+  .card {
+    @apply rounded-2xl border border-earth-100 bg-white shadow-sm;
+  }
+  .input {
+    @apply w-full rounded-xl border border-earth-200 bg-white px-3.5 py-2.5 text-sm text-earth-900 placeholder:text-earth-300
+      outline-none transition focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 disabled:bg-earth-50;
+  }
+  .label {
+    @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-earth-500;
+  }
+  .field-error {
+    @apply mt-1 text-xs text-red-600;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+  .section-title {
+    @apply text-lg font-bold text-earth-900 sm:text-xl;
+  }
+  .table-nt {
+    @apply w-full text-left text-sm;
+  }
+  .table-nt th {
+    @apply whitespace-nowrap border-b border-earth-100 bg-earth-50 px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-earth-500;
+  }
+  .table-nt td {
+    @apply border-b border-earth-50 px-3 py-2.5 align-middle;
+  }
+  .table-nt tbody tr:hover {
+    @apply bg-leaf-50/40;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #f1e7dc 0px, #faf6f2 80px, #f1e7dc 160px);
+  background-size: 800px 100%;
+  animation: shimmer 1.2s infinite linear;
+}

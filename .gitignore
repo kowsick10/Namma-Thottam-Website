@@ -1,0 +1,16 @@
+# secrets
+.env
+.env.local
+backend/.env
+frontend/.env
+frontend/.env.local
+# build output
+backend/target/
+backend/uploads/
+frontend/node_modules/
+frontend/dist/
+# IDE
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json

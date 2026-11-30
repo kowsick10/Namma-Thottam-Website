@@ -1,0 +1,16 @@
+# Optional: run PostgreSQL in Docker instead of a local installation.
+#   docker compose up -d
+services:
+  postgres:
+    image: postgres:17
+    container_name: namma-thottam-db
+    environment:
+      POSTGRES_DB: namma_thottam
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${NT_DB_PASSWORD:-change_me}
+    ports:
+      - "5432:5432"
+    volumes:
+      - nt_pgdata:/var/lib/postgresql/data
+volumes:
+  nt_pgdata:
