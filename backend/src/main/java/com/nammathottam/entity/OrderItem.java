@@ -39,6 +39,10 @@ public class OrderItem {
     @Column(name = "line_total", nullable = false, precision = 10, scale = 2)
     private BigDecimal lineTotal;
 
+    @Column(name = "picked_quantity", nullable = false)
+    private int pickedQuantity;
+
+
     public Long getId() { return id; }
     public Order getOrder() { return order; }
     public void setOrder(Order order) { this.order = order; }
@@ -56,4 +60,6 @@ public class OrderItem {
     public void setQuantity(int quantity) { this.quantity = quantity; }
     public BigDecimal getLineTotal() { return lineTotal; }
     public void setLineTotal(BigDecimal lineTotal) { this.lineTotal = lineTotal; }
+    public int getPickedQuantity() { return pickedQuantity; }
+    public void setPickedQuantity(int pickedQuantity) { this.pickedQuantity = pickedQuantity; }
 }

@@ -12,6 +12,7 @@ import com.nammathottam.util.DtoMapper;
 import com.nammathottam.util.MoneyUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -54,11 +55,13 @@ public class OrderService {
     private final NotificationService notificationService;
     private final AppProperties props;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public OrderService(OrderRepository orderRepository, PaymentRepository paymentRepository, CartService cartService,
                         UserService userService, DeliveryService deliveryService, InventoryService inventoryService,
                         CouponService couponService, NotificationService notificationService, AppProperties props,
-                        Clock clock) {
+                        Clock clock, ApplicationEventPublisher events) {
+        this.events = events;
         this.orderRepository = orderRepository;
         this.paymentRepository = paymentRepository;
         this.cartService = cartService;
@@ -87,6 +90,11 @@ public class OrderService {
         }
 
         DeliveryZone zone = deliveryService.requireServiceableZone(address.getPincode());
+        Store store = zone.getStore();
+        if (store != null && !store.isTakingOrders()) {
+            throw new BadRequestException("Our store serving " + zone.getAreaName()
+                    + " is not accepting new orders right now. Please try again a little later.");
+        }
         DeliveryService.SlotSelection selection = deliveryService.validateSelection(zone, req.deliveryDate(), req.slotId());
 
         CartService.Pricing pricing = cartService.price(cart, address.getPincode());
@@ -124,6 +132,9 @@ public class OrderService {
         order.setSlotLabel(selection.slot().getLabel());
         order.setSameDay(selection.sameDay());
         order.setNotes(req.notes());
+        order.setStore(store);
+        order.setDeliveryOtp(fourDigitCode());
+        order.setPickupCode(fourDigitCode());
         order.setCreatedAt(LocalDateTime.now(clock));
 
         for (CartItem ci : cart.getItems()) {
@@ -209,30 +220,48 @@ public class OrderService {
     @Transactional
     public OrderResponse adminUpdateStatus(Long id, UpdateOrderStatusRequest req) {
         Order order = require(id);
-        OrderStatus target = req.status();
+        transition(order, req.status(), req.note());
+        return DtoMapper.toOrder(order);
+    }
+
+    /**
+     * The single place an order moves through its lifecycle. Used by the admin console, the store dashboard
+     * and the delivery partner app, so payment checks, history and fulfilment side effects (FEFO batch
+     * consumption, partner assignment) apply the same way whoever makes the change.
+     */
+    @Transactional
+    public void transition(Order order, OrderStatus target, String note) {
         if (order.getStatus() == target) {
-            return DtoMapper.toOrder(order);
+            return;
         }
         if (!TRANSITIONS.get(order.getStatus()).contains(target)) {
             throw new BadRequestException("Cannot change status from " + readable(order.getStatus()) + " to " + readable(target));
         }
         if (target == OrderStatus.CANCELLED) {
-            cancel(order, req.note() == null || req.note().isBlank() ? "Cancelled by Namma Thottam" : req.note());
-            return DtoMapper.toOrder(order);
+            cancel(order, note == null || note.isBlank() ? "Cancelled by Namma Thottam" : note);
+            return;
         }
         if (order.getPaymentMethod() == PaymentMethod.RAZORPAY && order.getPaymentStatus() != PaymentStatus.PAID) {
             throw new BadRequestException("Online payment for this order has not been verified yet");
         }
+        OrderStatus from = order.getStatus();
         order.setStatus(target);
-        order.addHistory(target, req.note() == null || req.note().isBlank() ? defaultNote(target) : req.note());
-        if (target == OrderStatus.DELIVERED && order.getPaymentMethod() == PaymentMethod.COD) {
-            order.setPaymentStatus(PaymentStatus.PAID);
-            paymentRepository.findByOrderIdOrderByCreatedAtDesc(order.getId()).stream()
-                    .filter(p -> p.getMethod() == PaymentMethod.COD)
-                    .findFirst()
-                    .ifPresent(p -> p.setStatus(PaymentStatus.PAID));
+        order.addHistory(target, note == null || note.isBlank() ? defaultNote(target) : note);
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (target == OrderStatus.PACKED) {
+            order.setPackedAt(now);
         }
-        return DtoMapper.toOrder(order);
+        if (target == OrderStatus.DELIVERED) {
+            order.setDeliveredAt(now);
+            if (order.getPaymentMethod() == PaymentMethod.COD) {
+                order.setPaymentStatus(PaymentStatus.PAID);
+                paymentRepository.findByOrderIdOrderByCreatedAtDesc(order.getId()).stream()
+                        .filter(p -> p.getMethod() == PaymentMethod.COD)
+                        .findFirst()
+                        .ifPresent(p -> p.setStatus(PaymentStatus.PAID));
+            }
+        }
+        events.publishEvent(new OrderStatusChangedEvent(order, from, target));
     }
 
     @Transactional
@@ -269,6 +298,7 @@ public class OrderService {
             }
         }
         couponService.decrementUsage(order.getCouponCode());
+        OrderStatus from = order.getStatus();
         order.setStatus(OrderStatus.CANCELLED);
         order.setCancelReason(reason);
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
@@ -281,6 +311,7 @@ public class OrderService {
                     .forEach(p -> p.setStatus(PaymentStatus.CANCELLED));
         }
         order.addHistory(OrderStatus.CANCELLED, reason.length() > 255 ? reason.substring(0, 255) : reason);
+        events.publishEvent(new OrderStatusChangedEvent(order, from, OrderStatus.CANCELLED));
     }
 
     /** Releases stock held by online orders that were never paid. */
@@ -303,6 +334,10 @@ public class OrderService {
             candidate = prefix + String.format("%06d", RANDOM.nextInt(1_000_000));
         } while (orderRepository.existsByOrderNumber(candidate));
         return candidate;
+    }
+
+    private static String fourDigitCode() {
+        return String.format("%04d", RANDOM.nextInt(10_000));
     }
 
     private static String defaultNote(OrderStatus status) {

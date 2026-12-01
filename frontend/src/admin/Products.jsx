@@ -11,7 +11,7 @@ import { AdminPageHeader } from './AdminLayout';
 const UNITS = ['KG', 'GRAM', 'LITRE', 'ML', 'PIECE', 'PACKET', 'BUNCH', 'DOZEN'];
 const EMPTY = {
   name: '', description: '', categoryId: '', price: '', discountPrice: '', unitQuantity: '1', unit: 'KG',
-  stockQuantity: '0', lowStockThreshold: '10', bestSeller: false, todaysSpecial: false, recommended: false, active: true,
+  stockQuantity: '0', lowStockThreshold: '10', bestSeller: false, todaysSpecial: false, recommended: false, active: true, barcode: '',
 };
 
 function ProductForm({ product, categories, onSaved, onClose }) {
@@ -20,7 +20,7 @@ function ProductForm({ product, categories, onSaved, onClose }) {
       ? {
           ...EMPTY, ...product, categoryId: product.categoryId, discountPrice: product.discountPrice ?? '',
           price: String(product.price), unitQuantity: String(product.unitQuantity), stockQuantity: String(product.stockQuantity),
-          description: product.description || '',
+          description: product.description || '', barcode: product.barcode || '',
         }
       : { ...EMPTY, categoryId: categories[0]?.id || '' },
   );
@@ -43,7 +43,7 @@ function ProductForm({ product, categories, onSaved, onClose }) {
       price: Number(form.price), discountPrice: form.discountPrice === '' ? null : Number(form.discountPrice),
       unitQuantity: Number(form.unitQuantity), unit: form.unit, stockQuantity: Number(form.stockQuantity),
       lowStockThreshold: Number(form.lowStockThreshold || 10), bestSeller: form.bestSeller, todaysSpecial: form.todaysSpecial,
-      recommended: form.recommended, active: form.active,
+      recommended: form.recommended, active: form.active, barcode: form.barcode.trim(),
     };
     setBusy(true);
     try {
@@ -71,6 +71,7 @@ function ProductForm({ product, categories, onSaved, onClose }) {
         <Field label="Price (MRP ₹)" error={errors.price}><input className="input" type="number" min="0" step="0.01" value={form.price} onChange={set('price')} /></Field>
         <Field label="Discount price (₹)" error={errors.discountPrice} hint="Leave empty for no discount"><input className="input" type="number" min="0" step="0.01" value={form.discountPrice} onChange={set('discountPrice')} /></Field>
         <Field label="Quantity per unit" error={errors.unitQuantity}><input className="input" type="number" min="0.01" step="0.01" value={form.unitQuantity} onChange={set('unitQuantity')} /></Field>
+        <Field label="Barcode / SKU" error={errors.barcode} hint="Scanned by the store when picking"><input className="input" maxLength={32} value={form.barcode} onChange={set('barcode')} /></Field>
         <Field label="Unit"><select className="input" value={form.unit} onChange={set('unit')}>{UNITS.map((u) => <option key={u}>{u}</option>)}</select></Field>
         <Field label="Stock" error={errors.stockQuantity}><input className="input" type="number" min="0" value={form.stockQuantity} onChange={set('stockQuantity')} /></Field>
         <Field label="Low stock alert at"><input className="input" type="number" min="0" value={form.lowStockThreshold} onChange={set('lowStockThreshold')} /></Field>

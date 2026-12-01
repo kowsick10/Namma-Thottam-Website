@@ -55,4 +55,10 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     @Override
     @EntityGraph(attributePaths = {"category", "inventory"})
     Page<Product> findAll(Specification<Product> spec, Pageable pageable);
+
+    java.util.Optional<Product> findByBarcode(String barcode);
+
+    boolean existsByBarcodeAndIdNot(String barcode, Long id);
+
+    boolean existsByBarcode(String barcode);
 }

@@ -38,6 +38,26 @@ const AdminCoupons = lazy(() => import('./admin/Coupons'));
 const AdminPayments = lazy(() => import('./admin/Payments'));
 const AdminBanners = lazy(() => import('./admin/Banners'));
 const AdminReports = lazy(() => import('./admin/Reports'));
+const AdminStores = lazy(() => import('./admin/Stores'));
+const AdminStaff = lazy(() => import('./admin/Staff'));
+
+const StoreLogin = lazy(() => import('./store/StoreLogin'));
+const StoreLayout = lazy(() => import('./store/StoreLayout'));
+const StoreDashboard = lazy(() => import('./store/StoreDashboard'));
+const StoreOrders = lazy(() => import('./store/StoreOrders'));
+const StoreStock = lazy(() => import('./store/StoreStock'));
+const StorePurchasing = lazy(() => import('./store/StorePurchasing'));
+const StorePartners = lazy(() => import('./store/StorePartners'));
+const StoreReports = lazy(() => import('./store/StoreReports'));
+const StoreSettings = lazy(() => import('./store/StoreSettings'));
+
+const PartnerLogin = lazy(() => import('./partner/PartnerLogin'));
+const PartnerRegister = lazy(() => import('./partner/PartnerRegister'));
+const PartnerLayout = lazy(() => import('./partner/PartnerLayout'));
+const PartnerHome = lazy(() => import('./partner/PartnerHome'));
+const PartnerEarnings = lazy(() => import('./partner/PartnerEarnings'));
+const PartnerHistory = lazy(() => import('./partner/PartnerHistory'));
+const PartnerProfile = lazy(() => import('./partner/PartnerProfile'));
 
 export default function App() {
   return (
@@ -90,6 +110,34 @@ export default function App() {
           <Route path="payments" element={<AdminPayments />} />
           <Route path="banners" element={<AdminBanners />} />
           <Route path="reports" element={<AdminReports />} />
+          <Route path="stores" element={<AdminStores />} />
+          <Route path="staff" element={<AdminStaff />} />
+        </Route>
+      </Route>
+
+      {/* ---------------- Dark store (store manager) dashboard ---------------- */}
+      <Route path="store/login" element={<StoreLogin />} />
+      <Route path="store" element={<ProtectedRoute role="ROLE_STORE_MANAGER" />}>
+        <Route element={<StoreLayout />}>
+          <Route index element={<StoreDashboard />} />
+          <Route path="orders" element={<StoreOrders />} />
+          <Route path="stock" element={<StoreStock />} />
+          <Route path="purchasing" element={<StorePurchasing />} />
+          <Route path="partners" element={<StorePartners />} />
+          <Route path="reports" element={<StoreReports />} />
+          <Route path="settings" element={<StoreSettings />} />
+        </Route>
+      </Route>
+
+      {/* ---------------- Delivery partner app ---------------- */}
+      <Route path="partner/login" element={<PartnerLogin />} />
+      <Route path="partner/register" element={<PartnerRegister />} />
+      <Route path="partner" element={<ProtectedRoute role="ROLE_DELIVERY_PARTNER" />}>
+        <Route element={<PartnerLayout />}>
+          <Route index element={<PartnerHome />} />
+          <Route path="earnings" element={<PartnerEarnings />} />
+          <Route path="history" element={<PartnerHistory />} />
+          <Route path="profile" element={<PartnerProfile />} />
         </Route>
       </Route>
     </Routes>

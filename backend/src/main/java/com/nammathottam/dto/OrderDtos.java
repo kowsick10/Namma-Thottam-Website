@@ -51,7 +51,7 @@ public final class OrderDtos {
                                 List<OrderItemResponse> items, List<StatusHistoryResponse> history,
                                 boolean cancellable, boolean paymentRetryAllowed,
                                 String customerName, String customerEmail,
-                                LocalDateTime createdAt) {
+                                LocalDateTime createdAt, String storeName) {
     }
 
     public record OrderSummaryResponse(Long id, String orderNumber, OrderStatus status, PaymentMethod paymentMethod,

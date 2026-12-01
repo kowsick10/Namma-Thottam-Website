@@ -222,3 +222,54 @@ cd backend && mvn clean package && java -jar target/namma-thottam-backend-1.0.0.
 cd frontend && VITE_API_BASE_URL=https://api.example.in/api VITE_ASSET_BASE_URL=https://api.example.in npm run build
 ```
 Serve `frontend/dist` from any static host with SPA fallback to `index.html`.
+
+## 10. Dark stores, store managers and delivery partners
+
+Three more apps run from the same frontend and API:
+
+| App | URL | Who | How they get an account |
+|---|---|---|---|
+| Store dashboard | `/store` | Store managers (`ROLE_STORE_MANAGER`) | Admin → **Staff & partners → Store managers** |
+| Partner app (mobile web) | `/partner` | Delivery partners (`ROLE_DELIVERY_PARTNER`) | Self sign-up at `/partner/register`, then admin approval |
+| Admin additions | `/admin/stores`, `/admin/staff` | Admin | — |
+
+Migration `V3__stores_and_delivery_partners.sql` creates one store (`CHN-01`) and assigns every existing PIN code to it.
+**Set its real address, phone and map coordinates** under Admin → Dark stores; partners are matched by distance to the store.
+
+### Order flow
+
+```
+Customer places order ──► routed to the store that serves the PIN code (paused store = checkout refused)
+Store: Accept ──► pick (scan barcodes / tap) ──► Pack
+        └─ packing draws units from stock batches First-Expired-First-Out (expired batches never picked)
+System: offers the order to the nearest online, verified, idle partner
+        └─ unanswered offers move to someone else after 2 min; declining or missing an offer has no penalty
+Partner: Accept ──► at the store, enters the 4-digit pickup code from the packing slip ──► OUT_FOR_DELIVERY
+Customer: sees partner, live map and a 4-digit delivery OTP on the order page
+Partner: enters the customer's OTP (and confirms COD cash) ──► DELIVERED, earning credited
+Customer: rates the delivery
+```
+
+All status changes (admin, store, partner) go through `OrderService.transition()`, which publishes `OrderStatusChangedEvent`;
+`FulfilmentService` reacts to it (FEFO consumption on PACKED, assignment completion on DELIVERED, batch restore and
+offer withdrawal on CANCELLED), so an admin override keeps stock and assignments consistent.
+
+### Stock model
+* **Sellable** stock (`inventory.quantity`) drops when the order is placed — unchanged from before.
+* **Physical** stock is tracked in `inventory_batches` with optional expiry dates. Stock loaded before V3 has no
+  batches ("untracked") and keeps working. Receiving stock (directly or from a purchase order) creates a batch.
+* Every change is logged in `stock_movements` (received, packed, returned, damaged, expired, correction).
+
+### Partner pay & cash
+`NT_PARTNER_BASE_PAY` per delivery plus `NT_PARTNER_INCENTIVE_BONUS` once `NT_PARTNER_INCENTIVE_TARGET` deliveries are done in a day.
+COD cash is held by the partner until the store manager confirms it was handed over (**Partners & staff → Collect cash**);
+withdrawals are blocked until then and need a verified bank account. The admin pays withdrawals by bank transfer and records the UTR.
+
+### Known limits (next phases)
+* Inventory is one pool shared by all stores; per-store stock is Phase 3.
+* Partner and store-manager login is email + password. Mobile OTP needs an SMS gateway (MSG91 / Twilio) — not wired.
+* KYC documents and bank accounts are verified by the admin offline (no document upload, no penny-drop API);
+  payouts are recorded manually rather than sent through Razorpay Payouts.
+* Live tracking polls every 10 s (no WebSocket) and uses OpenStreetMap embeds / Google Maps links (no API key needed).
+  Customer addresses have no coordinates yet, so ETAs are the booked slot, not a computed arrival time.
+* The partner app is a mobile web app (React), not a native React Native app; GPS is shared only while it is open and online.

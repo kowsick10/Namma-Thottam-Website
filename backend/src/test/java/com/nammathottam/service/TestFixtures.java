@@ -30,7 +30,8 @@ public final class TestFixtures {
                 new AppProperties.Mail("no-reply@test.in"),
                 new AppProperties.Razorpay("rzp_test_key", razorpaySecret, webhookSecret, "https://api.razorpay.com/v1"),
                 new AppProperties.Delivery(60, 2),
-                new AppProperties.Orders(30));
+                new AppProperties.Orders(30),
+                new AppProperties.Partner(new BigDecimal("35"), 10, new BigDecimal("100"), 120, new BigDecimal("100"), 1));
     }
 
     static Category category() {

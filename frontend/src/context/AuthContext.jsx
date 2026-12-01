@@ -41,6 +41,18 @@ export function AuthProvider({ children }) {
     [startSession],
   );
   const register = useCallback((body) => authApi.register(body).then(startSession), [startSession]);
+  const partnerRegister = useCallback((body) => authApi.partnerRegister(body).then(startSession), [startSession]);
+
+  /** Staff login (store manager / delivery partner): rejects accounts that do not have the role. */
+  const roleLogin = useCallback(async (email, password, role, message) => {
+    const auth = await authApi.login({ email, password });
+    if (!auth.user?.roles?.includes(role)) {
+      const err = new Error(message);
+      err.response = { data: { message } };
+      throw err;
+    }
+    return startSession(auth);
+  }, [startSession]);
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
@@ -54,12 +66,16 @@ export function AuthProvider({ children }) {
       initializing,
       isAuthenticated: !!user,
       isAdmin: !!user?.roles?.includes('ROLE_ADMIN'),
+      isStoreManager: !!user?.roles?.includes('ROLE_STORE_MANAGER'),
+      isPartner: !!user?.roles?.includes('ROLE_DELIVERY_PARTNER'),
       login,
       adminLogin,
+      roleLogin,
       register,
+      partnerRegister,
       logout,
     }),
-    [user, initializing, login, adminLogin, register, logout],
+    [user, initializing, login, adminLogin, roleLogin, register, partnerRegister, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

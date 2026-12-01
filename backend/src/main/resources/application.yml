@@ -82,6 +82,16 @@ app:
   orders:
     # Unpaid online orders are cancelled (and stock is released) after this many minutes
     unpaid-timeout-minutes: 30
+  partner:
+    # Paid to the delivery partner for each completed delivery (INR)
+    base-pay: ${NT_PARTNER_BASE_PAY:35}
+    # Bonus once a partner completes this many deliveries in a day
+    daily-incentive-target: ${NT_PARTNER_INCENTIVE_TARGET:10}
+    daily-incentive-bonus: ${NT_PARTNER_INCENTIVE_BONUS:100}
+    # An unanswered delivery offer is quietly passed to another partner after this long (no penalty, no countdown shown)
+    offer-timeout-seconds: 120
+    min-payout: 100
+    max-active-deliveries: 1
 
 logging:
   level:

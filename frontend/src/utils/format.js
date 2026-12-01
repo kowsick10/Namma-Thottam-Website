@@ -48,6 +48,11 @@ export const statusLabel = (s) =>
     REFUNDED: 'Refunded',
     RAZORPAY: 'Online (Razorpay)',
     COD: 'Cash on Delivery',
+    OFFERED: 'Offered',
+    ACCEPTED: 'Accepted',
+    PICKED_UP: 'Picked up',
+    REJECTED: 'Declined',
+    EXPIRED: 'Missed',
   })[s] || s;
 
 export const statusColor = (s) =>

@@ -6,6 +6,7 @@ import { orderApi } from '../../api/services';
 import { errorMessage } from '../../api/client';
 import { useRazorpay } from '../../hooks/useRazorpay';
 import OrderTimeline from '../../components/OrderTimeline';
+import DeliveryTracking from '../../components/DeliveryTracking';
 import ProductImage from '../../components/ProductImage';
 import { ErrorState, Modal, PageLoader, Spinner, StatusBadge } from '../../components/ui';
 import { formatDate, formatDateTime, money, statusLabel } from '../../utils/format';
@@ -101,9 +102,12 @@ export default function OrderTracking() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="card p-5">
-          <h2 className="mb-4 font-bold">Track order</h2>
-          <OrderTimeline order={order} />
+        <div className="space-y-4">
+          <DeliveryTracking order={order} />
+          <div className="card p-5">
+            <h2 className="mb-4 font-bold">Track order</h2>
+            <OrderTimeline order={order} />
+          </div>
         </div>
 
         <div className="space-y-4">

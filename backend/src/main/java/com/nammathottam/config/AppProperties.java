@@ -15,7 +15,8 @@ public record AppProperties(String timezone,
                             Mail mail,
                             Razorpay razorpay,
                             Delivery delivery,
-                            Orders orders) {
+                            Orders orders,
+                            Partner partner) {
 
     public record Cors(List<String> allowedOrigins) {
     }
@@ -43,5 +44,13 @@ public record AppProperties(String timezone,
     }
 
     public record Orders(int unpaidTimeoutMinutes) {
+    }
+
+    /**
+     * Delivery partner pay and dispatch rules. Partners are paid per completed delivery plus a daily bonus;
+     * there are deliberately no time-based penalties or speed targets.
+     */
+    public record Partner(java.math.BigDecimal basePay, int dailyIncentiveTarget, java.math.BigDecimal dailyIncentiveBonus,
+                          int offerTimeoutSeconds, java.math.BigDecimal minPayout, int maxActiveDeliveries) {
     }
 }
