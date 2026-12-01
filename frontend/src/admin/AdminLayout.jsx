@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
-  BarChart3, Boxes, CreditCard, Image, LayoutDashboard, ListTree, LogOut, Menu, Package, ShoppingBag, Store, TicketPercent, Truck, Users, X,
+  BarChart3, Bike, Boxes, Warehouse, CreditCard, Image, LayoutDashboard, ListTree, LogOut, Menu, Package, ShoppingBag, Store, TicketPercent, Truck, Users, X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -13,6 +13,8 @@ const NAV = [
   ['/admin/inventory', 'Inventory', Boxes],
   ['/admin/customers', 'Customers', Users],
   ['/admin/delivery', 'Delivery', Truck],
+  ['/admin/stores', 'Dark stores', Warehouse],
+  ['/admin/staff', 'Staff & partners', Bike],
   ['/admin/coupons', 'Coupons', TicketPercent],
   ['/admin/payments', 'Payments', CreditCard],
   ['/admin/banners', 'Banners', Image],

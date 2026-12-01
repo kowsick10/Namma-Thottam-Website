@@ -96,6 +96,25 @@ public class Order {
     @OrderBy("changedAt ASC, id ASC")
     private List<OrderStatusHistory> statusHistory = new ArrayList<>();
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "store_id")
+    private Store store;
+
+    /** Customer shares this code with the delivery partner at the door. */
+    @Column(name = "delivery_otp", length = 6)
+    private String deliveryOtp;
+
+    /** Printed on the packing slip; the partner enters it at the store to confirm pickup. */
+    @Column(name = "pickup_code", length = 6)
+    private String pickupCode;
+
+    @Column(name = "packed_at")
+    private LocalDateTime packedAt;
+
+    @Column(name = "delivered_at")
+    private LocalDateTime deliveredAt;
+
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -186,4 +205,14 @@ public class Order {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public Store getStore() { return store; }
+    public void setStore(Store store) { this.store = store; }
+    public String getDeliveryOtp() { return deliveryOtp; }
+    public void setDeliveryOtp(String deliveryOtp) { this.deliveryOtp = deliveryOtp; }
+    public String getPickupCode() { return pickupCode; }
+    public void setPickupCode(String pickupCode) { this.pickupCode = pickupCode; }
+    public LocalDateTime getPackedAt() { return packedAt; }
+    public void setPackedAt(LocalDateTime packedAt) { this.packedAt = packedAt; }
+    public LocalDateTime getDeliveredAt() { return deliveredAt; }
+    public void setDeliveredAt(LocalDateTime deliveredAt) { this.deliveredAt = deliveredAt; }
 }

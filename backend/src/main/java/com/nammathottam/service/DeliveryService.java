@@ -61,6 +61,14 @@ public class DeliveryService {
         this.clock = clock;
     }
 
+    private com.nammathottam.repository.StoreRepository storeRepository;
+
+    /** Setter injection keeps the constructor (and its unit tests) unchanged; only zone admin needs stores. */
+    @org.springframework.beans.factory.annotation.Autowired
+    void setStoreRepository(com.nammathottam.repository.StoreRepository storeRepository) {
+        this.storeRepository = storeRepository;
+    }
+
     // ---------------------------------------------------------------- customer facing
 
     @Transactional(readOnly = true)
@@ -226,7 +234,18 @@ public class DeliveryService {
         zoneRepository.delete(z);
     }
 
-    private static void applyZone(DeliveryZone z, DeliveryZoneRequest req) {
+    private void applyZone(DeliveryZone z, DeliveryZoneRequest req) {
+        if (req.storeId() != null) {
+            z.setStore(storeRepository.findById(req.storeId())
+                    .orElseThrow(() -> ResourceNotFoundException.of("Store", req.storeId())));
+        } else if (z.getStore() == null && storeRepository != null) {
+            // With a single dark store there is nothing to choose: serve the zone from it.
+            List<com.nammathottam.entity.Store> stores = storeRepository.findAllByOrderByNameAsc().stream()
+                    .filter(com.nammathottam.entity.Store::isActive).toList();
+            if (stores.size() == 1) {
+                z.setStore(stores.get(0));
+            }
+        }
         z.setPincode(req.pincode());
         z.setAreaName(req.areaName().trim());
         z.setDistrict(req.district().trim());

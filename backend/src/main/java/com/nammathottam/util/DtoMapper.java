@@ -63,7 +63,7 @@ public final class DtoMapper {
                 p.getUnitQuantity(), p.getUnit(), unitLabel(p.getUnitQuantity(), p.getUnit()),
                 stock, stock > 0 && p.isActive(),
                 p.isBestSeller(), p.isTodaysSpecial(), p.isRecommended(), p.isActive(),
-                primaryImage(p), images, p.getSoldCount(), p.getCreatedAt());
+                primaryImage(p), images, p.getSoldCount(), p.getCreatedAt(), p.getBarcode());
     }
 
     public static SuggestionResponse toSuggestion(Product p) {
@@ -92,7 +92,8 @@ public final class DtoMapper {
     public static DeliveryZoneResponse toZone(DeliveryZone z) {
         return new DeliveryZoneResponse(z.getId(), z.getPincode(), z.getAreaName(), z.getDistrict(), z.isServiceable(),
                 z.isSameDayAvailable(), z.getSameDayCutoff(), z.getDeliveryCharge(), z.getFreeDeliveryAbove(),
-                z.getMinOrderAmount());
+                z.getMinOrderAmount(), z.getStore() == null ? null : z.getStore().getId(),
+                z.getStore() == null ? null : z.getStore().getName());
     }
 
     public static DeliverySlotResponse toSlot(DeliverySlot s) {
@@ -128,7 +129,8 @@ public final class DtoMapper {
                 o.getPaymentStatus(), o.getSubtotal(), o.getDiscount(), o.getDeliveryCharge(), o.getTotal(),
                 o.getCouponCode(), address, o.getDeliveryDate(), o.getSlotLabel(), o.isSameDay(), o.getNotes(),
                 o.getCancelReason(), items, history, isCancellable(o), isPaymentRetryAllowed(o),
-                o.getUser().getFullName(), o.getUser().getEmail(), o.getCreatedAt());
+                o.getUser().getFullName(), o.getUser().getEmail(), o.getCreatedAt(),
+                o.getStore() == null ? null : o.getStore().getName());
     }
 
     public static OrderSummaryResponse toOrderSummary(Order o) {

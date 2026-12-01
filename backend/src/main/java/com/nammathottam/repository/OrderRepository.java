@@ -79,4 +79,58 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
                                 @Param("statuses") Collection<PaymentStatus> statuses,
                                 @Param("status") OrderStatus status,
                                 @Param("before") LocalDateTime before);
+
+    // ---------------------------------------------------------------- store operations
+
+    Optional<Order> findByIdAndStoreId(Long id, Long storeId);
+
+    @Query("""
+            SELECT o FROM Order o
+            WHERE o.store.id = :storeId AND o.status IN :statuses
+            ORDER BY o.deliveryDate ASC, o.createdAt ASC
+            """)
+    List<Order> findStoreQueue(@Param("storeId") Long storeId, @Param("statuses") Collection<OrderStatus> statuses);
+
+    @Query(value = """
+            SELECT o FROM Order o
+            WHERE o.store.id = :storeId
+              AND (:status IS NULL OR o.status = :status)
+              AND (:q = '' OR LOWER(o.orderNumber) LIKE LOWER(CONCAT('%', :q, '%'))
+                   OR LOWER(o.shipName) LIKE LOWER(CONCAT('%', :q, '%'))
+                   OR o.shipPhone LIKE CONCAT('%', :q, '%'))
+              AND (CAST(:date AS LocalDate) IS NULL OR o.deliveryDate = :date)
+            ORDER BY o.createdAt DESC
+            """,
+            countQuery = """
+            SELECT COUNT(o) FROM Order o
+            WHERE o.store.id = :storeId
+              AND (:status IS NULL OR o.status = :status)
+              AND (:q = '' OR LOWER(o.orderNumber) LIKE LOWER(CONCAT('%', :q, '%'))
+                   OR LOWER(o.shipName) LIKE LOWER(CONCAT('%', :q, '%'))
+                   OR o.shipPhone LIKE CONCAT('%', :q, '%'))
+              AND (CAST(:date AS LocalDate) IS NULL OR o.deliveryDate = :date)
+            """)
+    Page<Order> storeSearch(@Param("storeId") Long storeId, @Param("status") OrderStatus status, @Param("q") String q,
+                            @Param("date") LocalDate date, Pageable pageable);
+
+    @Query("""
+            SELECT o FROM Order o
+            WHERE o.store.id = :storeId AND o.createdAt >= :from AND o.createdAt < :to
+            """)
+    List<Order> findForStoreReport(@Param("storeId") Long storeId, @Param("from") LocalDateTime from,
+                                   @Param("to") LocalDateTime to);
+
+    long countByStoreIdAndStatus(Long storeId, OrderStatus status);
+
+    /** Packed orders that nobody is currently carrying: candidates for (re)assignment. */
+    @Query("""
+            SELECT o FROM Order o
+            WHERE o.status = com.nammathottam.entity.OrderStatus.PACKED AND o.store IS NOT NULL
+              AND NOT EXISTS (SELECT a FROM DeliveryAssignment a WHERE a.order = o
+                              AND a.status IN (com.nammathottam.entity.AssignmentStatus.OFFERED,
+                                               com.nammathottam.entity.AssignmentStatus.ACCEPTED,
+                                               com.nammathottam.entity.AssignmentStatus.PICKED_UP))
+            ORDER BY o.packedAt ASC
+            """)
+    List<Order> findPackedAwaitingPartner();
 }

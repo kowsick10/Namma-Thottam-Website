@@ -7,6 +7,7 @@ import com.nammathottam.entity.Inventory;
 import com.nammathottam.entity.Product;
 import com.nammathottam.entity.ProductImage;
 import com.nammathottam.exception.BadRequestException;
+import com.nammathottam.exception.ConflictException;
 import com.nammathottam.exception.ResourceNotFoundException;
 import com.nammathottam.repository.ProductImageRepository;
 import com.nammathottam.repository.ProductRepository;
@@ -197,6 +198,15 @@ public class ProductService {
         p.setTodaysSpecial(req.todaysSpecial());
         p.setRecommended(req.recommended());
         p.setActive(req.active() == null || req.active());
+        // null = field not sent (keep the current barcode); "" = remove it
+        if (req.barcode() != null) {
+            String barcode = req.barcode().isBlank() ? null : req.barcode().trim();
+            if (barcode != null && (p.getId() == null ? productRepository.existsByBarcode(barcode)
+                    : productRepository.existsByBarcodeAndIdNot(barcode, p.getId()))) {
+                throw new ConflictException("Barcode " + barcode + " is already used by another product");
+            }
+            p.setBarcode(barcode);
+        }
     }
 
     private static void validatePrices(ProductRequest req) {

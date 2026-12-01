@@ -13,4 +13,6 @@ public interface DeliveryZoneRepository extends JpaRepository<DeliveryZone, Long
     boolean existsByPincode(String pincode);
 
     List<DeliveryZone> findAllByOrderByDistrictAscPincodeAsc();
+
+    long countByStoreId(Long storeId);
 }

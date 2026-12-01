@@ -12,7 +12,9 @@ const EMPTY_SLOT = { label: '', startTime: '10:00', endTime: '13:00', maxOrders:
 const hhmm = (t) => (t ? t.slice(0, 5) : '');
 
 function ZoneForm({ zone, onSaved, onClose }) {
-  const [f, setF] = useState({ ...zone, sameDayCutoff: hhmm(zone.sameDayCutoff) });
+  const [f, setF] = useState({ ...zone, storeId: zone.storeId ?? '', sameDayCutoff: hhmm(zone.sameDayCutoff) });
+  const [stores, setStores] = useState([]);
+  useEffect(() => { adminApi.stores().then(setStores).catch(() => {}); }, []);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -21,7 +23,7 @@ function ZoneForm({ zone, onSaved, onClose }) {
     e.preventDefault();
     setBusy(true);
     try {
-      const body = { ...f, deliveryCharge: Number(f.deliveryCharge), freeDeliveryAbove: Number(f.freeDeliveryAbove), minOrderAmount: Number(f.minOrderAmount) };
+      const body = { ...f, deliveryCharge: Number(f.deliveryCharge), freeDeliveryAbove: Number(f.freeDeliveryAbove), minOrderAmount: Number(f.minOrderAmount), storeId: f.storeId === '' ? null : Number(f.storeId) };
       if (zone.id) await adminApi.updateZone(zone.id, body);
       else await adminApi.createZone(body);
       toast.success('Delivery zone saved');
@@ -43,6 +45,7 @@ function ZoneForm({ zone, onSaved, onClose }) {
         <Field label="Delivery charge (₹)"><input className="input" type="number" min="0" value={f.deliveryCharge} onChange={set('deliveryCharge')} /></Field>
         <Field label="Free delivery above (₹)"><input className="input" type="number" min="0" value={f.freeDeliveryAbove} onChange={set('freeDeliveryAbove')} /></Field>
         <Field label="Minimum order (₹)"><input className="input" type="number" min="0" value={f.minOrderAmount} onChange={set('minOrderAmount')} /></Field>
+        <Field label="Served by store" hint="Orders for this PIN code go to this dark store"><select className="input" value={f.storeId} onChange={set('storeId')}><option value="">{stores.length === 1 ? 'Default store' : 'Choose a store'}</option>{stores.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.code})</option>)}</select></Field>
         <Field label="Same-day cutoff time" hint="Orders after this get next-day slots"><input className="input" type="time" value={f.sameDayCutoff} onChange={set('sameDayCutoff')} /></Field>
       </div>
       <div className="flex flex-wrap gap-5">
@@ -136,7 +139,7 @@ export default function Delivery() {
             <tbody>
               {zones.map((z) => (
                 <tr key={z.id}>
-                  <td className="font-semibold">{z.pincode}</td><td>{z.areaName}</td><td>{z.district}</td>
+                  <td className="font-semibold">{z.pincode}</td><td>{z.areaName}{z.storeName && <span className="block text-xs text-earth-400">{z.storeName}</span>}</td><td>{z.district}</td>
                   <td>{z.serviceable ? <span className="chip bg-leaf-100 text-leaf-800">Yes</span> : <span className="chip bg-red-100 text-red-700">No</span>}</td>
                   <td>{z.sameDayAvailable ? <span className="chip bg-amber-100 text-amber-800">⚡ Yes</span> : <span className="chip bg-earth-100 text-earth-500">No</span>}</td>
                   <td>{formatTime(z.sameDayCutoff)}</td><td>{money(z.deliveryCharge)}</td><td>{money(z.freeDeliveryAbove)}</td><td>{money(z.minOrderAmount)}</td>

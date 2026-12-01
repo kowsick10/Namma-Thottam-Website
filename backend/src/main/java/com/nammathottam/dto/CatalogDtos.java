@@ -40,7 +40,8 @@ public final class CatalogDtos {
             boolean bestSeller,
             boolean todaysSpecial,
             boolean recommended,
-            Boolean active) {
+            Boolean active,
+            @Pattern(regexp = "^$|^[0-9A-Za-z-]{4,32}$", message = "Barcode must be 4-32 letters or digits") String barcode) {
     }
 
     public record ProductImageResponse(Long id, String url, int sortOrder) {
@@ -53,7 +54,7 @@ public final class CatalogDtos {
                                   int stockQuantity, boolean inStock,
                                   boolean bestSeller, boolean todaysSpecial, boolean recommended, boolean active,
                                   String imageUrl, List<ProductImageResponse> images, int soldCount,
-                                  LocalDateTime createdAt) {
+                                  LocalDateTime createdAt, String barcode) {
     }
 
     public record SuggestionResponse(Long id, String name, String slug, String categoryName, String categoryIcon,

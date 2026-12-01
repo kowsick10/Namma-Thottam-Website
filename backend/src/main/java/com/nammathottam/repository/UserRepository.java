@@ -34,4 +34,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT COUNT(DISTINCT u) FROM User u JOIN u.roles r WHERE r.name = :role")
     long countByRole(@Param("role") RoleName role);
+
+    @Query("""
+            SELECT DISTINCT u FROM User u JOIN u.roles r
+            WHERE r.name = :role AND (:storeId IS NULL OR u.store.id = :storeId)
+            ORDER BY u.fullName ASC
+            """)
+    java.util.List<User> findByRoleAndStore(@Param("role") RoleName role, @Param("storeId") Long storeId);
 }

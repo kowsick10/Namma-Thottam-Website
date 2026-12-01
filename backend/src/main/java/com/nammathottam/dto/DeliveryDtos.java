@@ -39,12 +39,14 @@ public final class DeliveryDtos {
             @NotNull(message = "Same-day cutoff time is required") LocalTime sameDayCutoff,
             @NotNull @DecimalMin("0.0") BigDecimal deliveryCharge,
             @NotNull @DecimalMin("0.0") BigDecimal freeDeliveryAbove,
-            @NotNull @DecimalMin("0.0") BigDecimal minOrderAmount) {
+            @NotNull @DecimalMin("0.0") BigDecimal minOrderAmount,
+            Long storeId) {
     }
 
     public record DeliveryZoneResponse(Long id, String pincode, String areaName, String district, boolean serviceable,
                                        boolean sameDayAvailable, LocalTime sameDayCutoff, BigDecimal deliveryCharge,
-                                       BigDecimal freeDeliveryAbove, BigDecimal minOrderAmount) {
+                                       BigDecimal freeDeliveryAbove, BigDecimal minOrderAmount, Long storeId,
+                                       String storeName) {
     }
 
     public record DeliverySlotRequest(

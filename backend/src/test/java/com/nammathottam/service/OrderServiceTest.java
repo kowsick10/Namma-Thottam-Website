@@ -36,7 +36,8 @@ class OrderServiceTest {
         service = new OrderService(orderRepository, paymentRepository, mock(CartService.class),
                 mock(UserService.class), mock(DeliveryService.class), inventoryService, couponService,
                 mock(NotificationService.class), TestFixtures.props("s", "w"),
-                TestFixtures.clockAt(LocalDate.of(2026, 1, 10).atTime(10, 0)));
+                TestFixtures.clockAt(LocalDate.of(2026, 1, 10).atTime(10, 0)),
+                mock(org.springframework.context.ApplicationEventPublisher.class));
 
         product = TestFixtures.product(5, "Gingelly Oil", "520.00", "469.00", 10);
         product.setSoldCount(7);
