@@ -273,3 +273,8 @@ withdrawals are blocked until then and need a verified bank account. The admin p
 * Live tracking polls every 10 s (no WebSocket) and uses OpenStreetMap embeds / Google Maps links (no API key needed).
   Customer addresses have no coordinates yet, so ETAs are the booked slot, not a computed arrival time.
 * The partner app is a mobile web app (React), not a native React Native app; GPS is shared only while it is open and online.
+
+
+### Demo Link 
+
+https://drive.google.com/file/d/162-sXisK_kBdd4pWLfivXe7ldMRf_KaS/view?usp=drive_link
