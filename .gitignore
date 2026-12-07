@@ -14,3 +14,4 @@ frontend/dist/
 *.iml
 .vscode/*
 !.vscode/extensions.json
+node_modules
